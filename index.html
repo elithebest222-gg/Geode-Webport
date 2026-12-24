@@ -316,13 +316,19 @@ const GD_FILES = ["https://cdn.jsdelivr.net/gh/Ale7208/Geode-Webport@main/", "ht
   #gd-levels { justify-content: flex-start !important; }
   #gd-home .gd-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
   #gd-home input, #gd-home select { font: 18px system-ui, sans-serif; -webkit-text-stroke: 0; padding: 10px 14px; border: 3px solid #000; border-radius: 12px; background: #fff; color: #111; }
-  #gd-grid { width: min(1000px, 100%); display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; padding: 16px; box-sizing: border-box; background: #7b3f17; border: 4px solid #000; border-radius: 20px; box-shadow: inset 0 0 0 5px #d9883e; }
-  #gd-home .gd-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 12px; background: #c2702f; border: 3px solid #000; border-radius: 14px; overflow-wrap: anywhere; }
-  #gd-home .gd-card strong { font-weight: 400; font-size: 24px; }
-  #gd-home .gd-creator { color: #5ee7ff; font-size: 18px; }
-  #gd-home .gd-diff { padding: 4px 18px; border: 3px solid #000; border-radius: 999px; font-size: 18px; background: var(--c, #777); }
-  #gd-home .gd-card .gd-btn { margin-top: auto; }
-  #gd-home p { margin: 0; grid-column: 1 / -1; font-size: 20px; }
+  #gd-grid { width: min(860px, 100%); box-sizing: border-box; background: #24135f; border: 4px solid #000; border-radius: 18px; overflow: hidden; text-align: left; }
+  #gd-home .gd-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 14px 18px; background: #35208a; overflow-wrap: anywhere; }
+  #gd-home .gd-row:nth-child(even) { background: #4230a3; }
+  #gd-home .gd-row + .gd-row { border-top: 3px solid #000; }
+  #gd-home .gd-row strong { display: block; font-weight: 400; font-size: clamp(22px, 4vw, 34px); }
+  #gd-home .gd-creator { color: #ffd530; font-size: 20px; }
+  #gd-home .gd-song { color: #ff9cf2; font-size: 18px; }
+  #gd-home .gd-stats { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 16px; }
+  #gd-home .gd-side { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 15px; }
+  #gd-home .gd-diff { width: 46px; height: 46px; margin: 6px; border: 3px solid #000; border-radius: 10px; transform: rotate(45deg); background: var(--c, #777); }
+  #gd-home .gd-pages { display: flex; align-items: center; gap: 16px; font-size: 20px; }
+  @media (max-width: 520px) { #gd-home .gd-row { grid-template-columns: 72px minmax(0, 1fr); gap: 10px; padding: 12px; } #gd-home .gd-row .gd-btn { grid-column: 1 / -1; text-align: center; } }
+  #gd-home p { margin: 0; padding: 20px; text-align: center; font-size: 20px; }
 </style>
 <div id="gd-home">
   <section id="gd-menu">
@@ -337,6 +343,7 @@ const GD_FILES = ["https://cdn.jsdelivr.net/gh/Ale7208/Geode-Webport@main/", "ht
       <select id="gd-filter" aria-label="Difficulty"><option value="">All difficulties</option><option>Auto</option><option>Easy</option><option>Normal</option><option>Hard</option><option>Harder</option><option>Insane</option><option>Demon</option></select>
     </div>
     <div id="gd-grid" aria-live="polite"></div>
+    <div class="gd-pages"><button type="button" id="gd-prev" aria-label="Previous page">&#9664;</button><span id="gd-count"></span><button type="button" id="gd-next" aria-label="Next page">&#9654;</button></div>
   </section>
 </div>
 <script>
@@ -348,7 +355,8 @@ const GD_FILES = ["https://cdn.jsdelivr.net/gh/Ale7208/Geode-Webport@main/", "ht
     $('gd-play').addEventListener('click', () => { home.hidden = true; $('canvas').focus(); resolve(); });
   });
   const colors = { auto: '#e8a21a', easy: '#1f9fe0', normal: '#3fae2a', hard: '#d9a400', harder: '#e8601c', insane: '#d9359b', demon: '#c2191f' };
-  let levels = null;
+  let levels = null, page = 0;
+  const PAGE_SIZE = 10;
   const add = (parent, tag, className, text) => {
     const element = document.createElement(tag);
     element.className = className; element.textContent = text;
@@ -361,19 +369,33 @@ const GD_FILES = ["https://cdn.jsdelivr.net/gh/Ale7208/Geode-Webport@main/", "ht
   const render = () => {
     const grid = $('gd-grid'), words = $('gd-search').value.trim().toLowerCase(), wanted = $('gd-filter').value;
     grid.textContent = '';
+    const shown = (levels || []).filter(l => (!wanted || l.difficulty === wanted) && `${l.title} ${l.creator}`.toLowerCase().includes(words));
+    const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+    page = Math.min(Math.max(page, 0), pages - 1);
+    const first = page * PAGE_SIZE, onPage = shown.slice(first, first + PAGE_SIZE);
+    $('gd-count').textContent = shown.length ? `${first + 1} to ${first + onPage.length} of ${shown.length}` : '';
+    $('gd-prev').disabled = page === 0;
+    $('gd-next').disabled = page >= pages - 1;
     if (!levels) return add(grid, 'p', '', 'Loading...');
-    const shown = levels.filter(l => (!wanted || l.difficulty === wanted) && `${l.title} ${l.creator}`.toLowerCase().includes(words));
     if (!shown.length) return add(grid, 'p', '', 'No levels found.');
-    for (const level of shown) {
-      const card = add(grid, 'div', 'gd-card', '');
-      add(card, 'strong', '', level.title || 'Untitled');
-      add(card, 'div', 'gd-creator', 'by ' + (level.creator || 'Unknown'));
+    for (const level of onPage) {
+      const row = add(grid, 'div', 'gd-row', '');
+      const side = add(row, 'div', 'gd-side', '');
       const difficulty = String(level.difficulty || 'N/A');
-      const badge = add(card, 'div', 'gd-diff', difficulty === 'Demon' && level.demon ? level.demon + ' Demon' : difficulty);
-      badge.style.setProperty('--c', colors[difficulty.toLowerCase()] || '#777');
+      add(side, 'div', 'gd-diff', '').style.setProperty('--c', colors[difficulty.toLowerCase()] || '#777');
+      add(side, 'span', '', difficulty === 'Demon' && level.demon ? level.demon + ' Demon' : difficulty);
+      if (level.stars) add(side, 'span', '', level.stars + ' \u2605');
+      const info = add(row, 'div', '', '');
+      add(info, 'strong', '', level.title || 'Untitled');
+      add(info, 'div', 'gd-creator', 'By ' + (level.creator || 'Unknown'));
+      if (level.song) add(info, 'div', 'gd-song', level.song);
+      const stats = add(info, 'div', 'gd-stats', '');
+      for (const [label, value] of [['Length', level.length], ['Downloads', level.downloads], ['Likes', level.likes]]) {
+        if (value) add(stats, 'span', '', `${label}: ${value}`);
+      }
       const url = link(level.download);
-      if (!url) { add(card, 'button', 'gd-btn', 'No link yet').disabled = true; continue; }
-      const button = add(card, 'a', 'gd-btn', 'Download');
+      if (!url) { add(row, 'button', 'gd-btn', 'No link yet').disabled = true; continue; }
+      const button = add(row, 'a', 'gd-btn', 'Get It');
       button.href = url; button.target = '_blank'; button.rel = 'noopener'; button.download = '';
     }
   };
@@ -395,8 +417,12 @@ const GD_FILES = ["https://cdn.jsdelivr.net/gh/Ale7208/Geode-Webport@main/", "ht
   const show = levelsPage => { $('gd-menu').hidden = levelsPage; $('gd-levels').hidden = !levelsPage; home.scrollTop = 0; };
   $('gd-open-levels').addEventListener('click', () => { show(true); render(); if (!levels) load(); });
   $('gd-back').addEventListener('click', () => show(false));
-  $('gd-search').addEventListener('input', render);
-  $('gd-filter').addEventListener('change', render);
+  const restart = () => { page = 0; render(); };
+  const turn = step => { page += step; render(); home.scrollTop = 0; };
+  $('gd-prev').addEventListener('click', () => turn(-1));
+  $('gd-next').addEventListener('click', () => turn(1));
+  $('gd-search').addEventListener('input', restart);
+  $('gd-filter').addEventListener('change', restart);
 })();
 </script>
 <div id="overlay"><div class="card">
