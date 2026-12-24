@@ -1,0 +1,5 @@
+[
+  { "title": "My First Level", "creator": "YourName", "difficulty": "Easy", "download": "" },
+  { "title": "My Hard Level", "creator": "YourName", "difficulty": "Harder", "download": "" },
+  { "title": "My Demon Level", "creator": "YourName", "difficulty": "Demon", "demon": "Extreme", "download": "" }
+]
