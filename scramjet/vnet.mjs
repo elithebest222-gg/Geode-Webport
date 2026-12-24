@@ -2,7 +2,7 @@
 // It speaks the same request/response protocol as relay.py's POST /vnet, so the game needs no changes.
 // The Wisp client is the one built into libcurl.js (libcurl_full.mjs, LGPL v3).
 
-export const DEFAULT_WISP = 'wss://wisp.mercurywork.shop/';
+export const DEFAULT_WISP = 'wss://gn-math2.woodvilleweather.com/wisp/';
 const POLL_MS = 35, IDLE_MS = 60000, CONNECT_MS = 15000, MAX_OUTPUT = 4 << 20;
 
 export function createVnetBridge(WispConnection, wispUrl) {
