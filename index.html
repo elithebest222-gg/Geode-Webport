@@ -189,6 +189,21 @@ const GD_FILES = ["https://cdn.jsdelivr.net/gh/Ale7208/Geode-Webport@main/", "ht
     throw last;
   };
 })();
+</script>
+<script>
+// Optional: ?scramjet (or ?wisp=wss://host/path/) sends game networking through a Wisp server instead of the relay.
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('scramjet') && !q.has('wisp')) return;
+  // Resolve from the page address: <base> points at the game file CDN.
+  const from = name => new URL('scramjet/' + name, location.href).href;
+  const next = globalThis.fetch;
+  let bridge = null;
+  const load = () => bridge ||= Promise.all([import(from('vnet.mjs')), import(from('libcurl_full.mjs'))])
+    .then(([vnet, curl]) => vnet.createVnetBridge(curl.libcurl.wisp.WispConnection, q.get('wisp') || vnet.DEFAULT_WISP))
+    .catch(error => { bridge = null; throw error; });
+  globalThis.fetch = (input, init) => input === 'vnet' ? load().then(send => send(input, init)) : next(input, init);
+})();
 </script><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Geometry Dash / Geode</title>
 <style>

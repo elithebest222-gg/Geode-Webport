@@ -77,6 +77,14 @@ Check the deployed relay at:
 https://your-relay.example/healthz
 ```
 
+### Optional: use a Wisp server instead of the relay
+
+Add `?scramjet` to the page address to send game networking through the public Wisp server `wss://wisp.mercurywork.shop/`, or `?wisp=wss://your-server/wisp/` to choose your own (the address must end in `/`). Without either parameter nothing changes.
+
+In this mode there is no automatic fallback to the relay. Mod management (`/mods/*`) still uses the relay. The Wisp operator can see which hosts you connect to, and may block some ports, including DNS or Globed's UDP.
+
+The Wisp client comes from [libcurl.js](https://github.com/ading2210/libcurl.js) (LGPL v3), in `scramjet/`.
+
 ### Relay options
 
 | Option | Description |
