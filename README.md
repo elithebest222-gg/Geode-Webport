@@ -23,7 +23,7 @@ Online features are configured to use the project's default relay. You do not ne
 
 ## Start screen and level list
 
-The page opens with **Play** and **Levels** buttons. The game starts loading when you press Play. To edit the level list, change `levels.json`: each entry has a `title`, `creator`, `difficulty` (Auto, Easy, Normal, Hard, Harder, Insane or Demon), an optional `demon` tier (Easy, Medium, Hard, Insane or Extreme) and a `download` link. `song`, `length`, `stars`, `downloads` and `likes` are optional text shown on the row. The list shows 10 levels per page.
+The page opens with **Play** and **Levels** buttons. The game starts loading when you press Play. To edit the level list, change `levels.json`: each entry has a `title`, `creator`, `difficulty` (Auto, Easy, Normal, Hard, Harder, Insane or Demon), an optional `demon` tier (Easy, Medium, Hard, Insane or Extreme) and a `download` link. `song`, `length`, `stars`, `downloads` and `likes` are optional text shown on the row. The list shows 10 levels per page. To use your own picture for a level, set `face` to an image link or a file in the repository, such as `faces/demon.png`.
 
 ## Overview
 

@@ -326,6 +326,7 @@ const GD_FILES = ["https://cdn.jsdelivr.net/gh/Ale7208/Geode-Webport@main/", "ht
   #gd-home .gd-stats { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 16px; }
   #gd-home .gd-side { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 15px; }
   #gd-home .gd-diff { width: 46px; height: 46px; margin: 6px; border: 3px solid #000; border-radius: 10px; transform: rotate(45deg); background: var(--c, #777); }
+  #gd-home .gd-face { width: 72px; height: 72px; object-fit: contain; }
   #gd-home .gd-pages { display: flex; align-items: center; gap: 16px; font-size: 20px; }
   @media (max-width: 520px) { #gd-home .gd-row { grid-template-columns: 72px minmax(0, 1fr); gap: 10px; padding: 12px; } #gd-home .gd-row .gd-btn { grid-column: 1 / -1; text-align: center; } }
   #gd-home p { margin: 0; padding: 20px; text-align: center; font-size: 20px; }
@@ -382,7 +383,15 @@ const GD_FILES = ["https://cdn.jsdelivr.net/gh/Ale7208/Geode-Webport@main/", "ht
       const row = add(grid, 'div', 'gd-row', '');
       const side = add(row, 'div', 'gd-side', '');
       const difficulty = String(level.difficulty || 'N/A');
-      add(side, 'div', 'gd-diff', '').style.setProperty('--c', colors[difficulty.toLowerCase()] || '#777');
+      const badge = () => add(side, 'div', 'gd-diff', '').style.setProperty('--c', colors[difficulty.toLowerCase()] || '#777');
+      const face = link(level.face);
+      if (!face) badge();
+      else {
+        const image = add(side, 'img', 'gd-face', '');
+        image.alt = ''; image.src = face;
+        // A broken picture link falls back to the coloured badge.
+        image.onerror = () => { image.remove(); badge(); side.prepend(side.lastChild); };
+      }
       add(side, 'span', '', difficulty === 'Demon' && level.demon ? level.demon + ' Demon' : difficulty);
       if (level.stars) add(side, 'span', '', level.stars + ' \u2605');
       const info = add(row, 'div', '', '');
