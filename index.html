@@ -298,6 +298,142 @@ const GD_FILES = ["https://cdn.jsdelivr.net/gh/Ale7208/Geode-Webport@main/", "ht
 <div id="touch-arrows" hidden><button data-vk="65" data-sc="30" aria-label="Move left">&#9664;</button><button data-vk="68" data-sc="32" aria-label="Move right">&#9654;</button></div>
 <div id="rotate">Turn your device sideways to play.</div>
 <div id="mod-install" hidden role="status"><strong id="mod-warning" hidden>DO NOT CLOSE OR REFRESH THIS TAB<small>Keep this tab open until mod preparation finishes. Large mods can take several minutes.</small></strong><span id="mod-status"></span><div id="mod-jobs"></div><button id="mod-restart" hidden>Restart to load installed mods</button> <button id="mod-crash" hidden>Save crash details</button><pre id="mod-crash-text" hidden></pre></div>
+<!-- Start screen: Play and Levels. Edit levels.json to add your levels and download links. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
+<style>
+  #gd-home { position: fixed; inset: 0; z-index: 7; overflow: auto; color: #fff; text-align: center; font-family: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif; background: linear-gradient(#0a63e8, #02245f); -webkit-text-stroke: 5px #000; paint-order: stroke fill; }
+  #gd-home[hidden], #gd-home [hidden] { display: none; }
+  #gd-home::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, transparent 0 116px, rgba(255,255,255,.07) 116px 120px), repeating-linear-gradient(90deg, transparent 0 116px, rgba(255,255,255,.07) 116px 120px); }
+  #gd-home > section { position: relative; box-sizing: border-box; min-height: 100%; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+  #gd-home h1 { margin: 0; font-weight: 400; font-size: clamp(34px, 8vw, 80px); color: #8cf000; -webkit-text-stroke-width: 9px; }
+  #gd-home h2 { margin: 0; font-weight: 400; font-size: clamp(28px, 6vw, 48px); color: #ffd530; }
+  #gd-home button, #gd-home a.gd-btn { font: inherit; color: #fff; cursor: pointer; text-decoration: none; border: 3px solid #000; border-radius: 16px; padding: 10px 24px; font-size: 22px; background: linear-gradient(#b7ff3c, #3f9e00); box-shadow: inset 0 3px 0 rgba(255,255,255,.55), inset 0 -5px 0 rgba(0,0,0,.25), 0 4px 0 rgba(0,0,0,.45); transition: transform .1s; }
+  #gd-home button:hover, #gd-home a.gd-btn:hover { transform: scale(1.07); }
+  #gd-home button:focus-visible, #gd-home a:focus-visible, #gd-home input:focus-visible, #gd-home select:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  #gd-home button:disabled { background: linear-gradient(#bbb, #666); cursor: default; transform: none; }
+  #gd-home .gd-main { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 32px; }
+  #gd-home .gd-main button { width: 180px; height: 180px; border-radius: 32px; padding: 0; font-size: 34px; -webkit-text-stroke-width: 7px; }
+  #gd-levels { justify-content: flex-start !important; }
+  #gd-home .gd-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  #gd-home input, #gd-home select { font: 18px system-ui, sans-serif; -webkit-text-stroke: 0; padding: 10px 14px; border: 3px solid #000; border-radius: 12px; background: #fff; color: #111; }
+  #gd-grid { width: min(860px, 100%); box-sizing: border-box; background: #24135f; border: 4px solid #000; border-radius: 18px; overflow: hidden; text-align: left; }
+  #gd-home .gd-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 14px 18px; background: #35208a; overflow-wrap: anywhere; }
+  #gd-home .gd-row:nth-child(even) { background: #4230a3; }
+  #gd-home .gd-row + .gd-row { border-top: 3px solid #000; }
+  #gd-home .gd-row strong { display: block; font-weight: 400; font-size: clamp(22px, 4vw, 34px); }
+  #gd-home .gd-creator { color: #ffd530; font-size: 20px; }
+  #gd-home .gd-song { color: #ff9cf2; font-size: 18px; }
+  #gd-home .gd-stats { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 16px; }
+  #gd-home .gd-side { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 15px; }
+  #gd-home .gd-diff { width: 46px; height: 46px; margin: 6px; border: 3px solid #000; border-radius: 10px; transform: rotate(45deg); background: var(--c, #777); }
+  #gd-home .gd-face { width: 72px; height: 72px; object-fit: contain; }
+  #gd-home .gd-pages { display: flex; align-items: center; gap: 16px; font-size: 20px; }
+  @media (max-width: 520px) { #gd-home .gd-row { grid-template-columns: 72px minmax(0, 1fr); gap: 10px; padding: 12px; } #gd-home .gd-row .gd-btn { grid-column: 1 / -1; text-align: center; } }
+  #gd-home p { margin: 0; padding: 20px; text-align: center; font-size: 20px; }
+</style>
+<div id="gd-home">
+  <section id="gd-menu">
+    <h1>GEOMETRY DASH</h1>
+    <div class="gd-main"><button type="button" id="gd-play">PLAY</button><button type="button" id="gd-open-levels">LEVELS</button></div>
+  </section>
+  <section id="gd-levels" hidden>
+    <h2>LEVELS</h2>
+    <div class="gd-tools">
+      <button type="button" id="gd-back">Back</button>
+      <input id="gd-search" type="search" placeholder="Search title or creator" aria-label="Search title or creator">
+      <select id="gd-filter" aria-label="Difficulty"><option value="">All difficulties</option><option>Auto</option><option>Easy</option><option>Normal</option><option>Hard</option><option>Harder</option><option>Insane</option><option>Demon</option></select>
+    </div>
+    <div id="gd-grid" aria-live="polite"></div>
+    <div class="gd-pages"><button type="button" id="gd-prev" aria-label="Previous page">&#9664;</button><span id="gd-count"></span><button type="button" id="gd-next" aria-label="Next page">&#9654;</button></div>
+  </section>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const home = $('gd-home');
+  // The game waits for this before it starts loading.
+  window.gdPlayRequested = new Promise(resolve => {
+    $('gd-play').addEventListener('click', () => { home.hidden = true; $('canvas').focus(); resolve(); });
+  });
+  const colors = { auto: '#e8a21a', easy: '#1f9fe0', normal: '#3fae2a', hard: '#d9a400', harder: '#e8601c', insane: '#d9359b', demon: '#c2191f' };
+  let levels = null, page = 0;
+  const PAGE_SIZE = 10;
+  const add = (parent, tag, className, text) => {
+    const element = document.createElement(tag);
+    element.className = className; element.textContent = text;
+    parent.append(element); return element;
+  };
+  const link = value => {
+    if (!value) return null;
+    try { const url = new URL(value, location.href); return /^https?:$/.test(url.protocol) ? url.href : null; } catch { return null; }
+  };
+  const render = () => {
+    const grid = $('gd-grid'), words = $('gd-search').value.trim().toLowerCase(), wanted = $('gd-filter').value;
+    grid.textContent = '';
+    const shown = (levels || []).filter(l => (!wanted || l.difficulty === wanted) && `${l.title} ${l.creator}`.toLowerCase().includes(words));
+    const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+    page = Math.min(Math.max(page, 0), pages - 1);
+    const first = page * PAGE_SIZE, onPage = shown.slice(first, first + PAGE_SIZE);
+    $('gd-count').textContent = shown.length ? `${first + 1} to ${first + onPage.length} of ${shown.length}` : '';
+    $('gd-prev').disabled = page === 0;
+    $('gd-next').disabled = page >= pages - 1;
+    if (!levels) return add(grid, 'p', '', 'Loading...');
+    if (!shown.length) return add(grid, 'p', '', 'No levels found.');
+    for (const level of onPage) {
+      const row = add(grid, 'div', 'gd-row', '');
+      const side = add(row, 'div', 'gd-side', '');
+      const difficulty = String(level.difficulty || 'N/A');
+      const badge = () => add(side, 'div', 'gd-diff', '').style.setProperty('--c', colors[difficulty.toLowerCase()] || '#777');
+      const face = link(level.face);
+      if (!face) badge();
+      else {
+        const image = add(side, 'img', 'gd-face', '');
+        image.alt = ''; image.src = face;
+        // A broken picture link falls back to the coloured badge.
+        image.onerror = () => { image.remove(); badge(); side.prepend(side.lastChild); };
+      }
+      add(side, 'span', '', difficulty === 'Demon' && level.demon ? level.demon + ' Demon' : difficulty);
+      if (level.stars) add(side, 'span', '', level.stars + ' \u2605');
+      const info = add(row, 'div', '', '');
+      add(info, 'strong', '', level.title || 'Untitled');
+      add(info, 'div', 'gd-creator', 'By ' + (level.creator || 'Unknown'));
+      if (level.song) add(info, 'div', 'gd-song', level.song);
+      const stats = add(info, 'div', 'gd-stats', '');
+      for (const [label, value] of [['Length', level.length], ['Downloads', level.downloads], ['Likes', level.likes]]) {
+        if (value) add(stats, 'span', '', `${label}: ${value}`);
+      }
+      const url = link(level.download);
+      if (!url) { add(row, 'button', 'gd-btn', 'No link yet').disabled = true; continue; }
+      const button = add(row, 'a', 'gd-btn', 'Get It');
+      button.href = url; button.target = '_blank'; button.rel = 'noopener'; button.download = '';
+    }
+  };
+  // XMLHttpRequest, so the page's CDN fetch routing does not pick up another site's copy.
+  const load = () => {
+    const request = new XMLHttpRequest();
+    const failed = () => { $('gd-grid').textContent = ''; add($('gd-grid'), 'p', '', 'Could not load levels.json. Check it for a typo.'); };
+    request.open('GET', new URL('levels.json', location.href).href);
+    request.onload = () => {
+      try {
+        const data = JSON.parse(request.responseText);
+        if (request.status >= 400 || !Array.isArray(data)) return failed();
+        levels = data.filter(Boolean); render();
+      } catch { failed(); }
+    };
+    request.onerror = failed;
+    request.send();
+  };
+  const show = levelsPage => { $('gd-menu').hidden = levelsPage; $('gd-levels').hidden = !levelsPage; home.scrollTop = 0; };
+  $('gd-open-levels').addEventListener('click', () => { show(true); render(); if (!levels) load(); });
+  $('gd-back').addEventListener('click', () => show(false));
+  const restart = () => { page = 0; render(); };
+  const turn = step => { page += step; render(); home.scrollTop = 0; };
+  $('gd-prev').addEventListener('click', () => turn(-1));
+  $('gd-next').addEventListener('click', () => turn(1));
+  $('gd-search').addEventListener('input', restart);
+  $('gd-filter').addEventListener('change', restart);
+})();
+</script>
 <div id="overlay"><div class="card">
   <div id="loading-text" role="status" aria-live="polite">Starting Geometry Dash...</div>
   <pre id="startup-log" role="log" aria-live="polite"></pre>
@@ -1288,7 +1424,7 @@ const PORT_ENV = { GD_PORT_STEAM: 'offline', GD_PORT_APPID: '322170', GD_PORT_GU
     // the page stays interactive while main() runs on its own JSPI stack; clicking the canvas captures the mouse
     canvas.focus();
   };
-  if (supported) start().catch(error => { status('Failed to start: ' + error.message); console.error(error); });
+  if (supported) (window.gdPlayRequested || Promise.resolve()).then(start).catch(error => { status('Failed to start: ' + error.message); console.error(error); });
 })();
 </script>
 </body></html>

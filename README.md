@@ -21,6 +21,10 @@ Then open `http://localhost:8000/` in a browser.
 
 Online features are configured to use the project's default relay. You do not need to run `relay.py` for the default setup. See [Online Features and Relay](#online-features-and-relay) for fallback behavior and optional self-hosting.
 
+## Start screen and level list
+
+The page opens with **Play** and **Levels** buttons. The game starts loading when you press Play. To edit the level list, change `levels.json`: each entry has a `title`, `creator`, `difficulty` (Auto, Easy, Normal, Hard, Harder, Insane or Demon), an optional `demon` tier (Easy, Medium, Hard, Insane or Extreme) and a `download` link. `song`, `length`, `stars`, `downloads` and `likes` are optional text shown on the row. The list shows 10 levels per page. To use your own picture for a level, set `face` to an image link or a file in the repository, such as `faces/demon.png`.
+
 ## Overview
 
 Geode Webport brings Geode's modding environment to the browser. It is based on the original [Geometry Dash web port](https://github.com/web-ports/geometry-dash), with Geode support and browser-specific adaptations.

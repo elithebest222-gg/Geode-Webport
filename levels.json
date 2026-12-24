@@ -1,0 +1,5 @@
+[
+  { "title": "My First Level", "creator": "YourName", "difficulty": "Easy", "stars": "2", "song": "Song name", "length": "Short", "downloads": "0", "likes": "0", "download": "" },
+  { "title": "My Hard Level", "creator": "YourName", "difficulty": "Harder", "stars": "7", "song": "Song name", "length": "Medium", "downloads": "0", "likes": "0", "download": "" },
+  { "title": "My Demon Level", "creator": "YourName", "difficulty": "Demon", "demon": "Extreme", "stars": "10", "song": "Song name", "length": "Long", "downloads": "0", "likes": "0", "download": "" }
+]
